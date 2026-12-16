@@ -615,7 +615,7 @@ AxeptioSDK.instance().setEventListener(object : AxeptioEventListener {
 > **`2.5.0` still had two flavor-specific gaps, both fixed in `2.5.1`.** On Publishers,
 > `onCMPRestored()` could miss firing for a specific silent-restore payload shape. On Brands, silent
 > restore could tear down the flow entirely when the underlying `getConsentStatus` read failed instead
-> of degrading gracefully. Upgrade to `2.5.1` if you rely on `onCMPRestored()` on either flavor.
+> of degrading gracefully. If you rely on `onCMPRestored()` on either flavor, upgrade to the LTS `2.7.0`: older versions are deprecated.
 
 See [`AxeptioStoreDemoScreen.kt`](samplekotlin/src/main/java/io/axept/samplekotlin/screen/AxeptioStoreDemoScreen.kt) for a live counter. From `2.5.0`, `AxeptioStore` exposes a `cmpRestoredEventCount` flow, so the sample observes it through the store alone — no second listener needed.
 
