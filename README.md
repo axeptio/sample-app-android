@@ -302,7 +302,7 @@ AxeptioSDK.instance().initialize(
 
 | Parameter | Default | Notes |
 |---|---|---|
-| `token` | `null` | Transfers an existing user consent (Publishers). |
+| `token` | `null` | Transfers an existing user consent. Works for both services, Brands and Publishers. See [Sharing Consents with Other Web Views](#sharing-consents-with-other-web-views). |
 | `widgetType` | `WidgetType.PRODUCTION` | Selects the widget environment. |
 | `prId` | `null` | Used with non-production `widgetType` values to load a specific widget build. |
 | `consentExpirationDays` | `190` | Called `cookiesDurationDays` on iOS. |
@@ -313,8 +313,8 @@ AxeptioSDK.instance().initialize(
 ##### Consent Popup Behavior
 Once the SDK is initialized, the consent popup will automatically display if the user's consent is either expired or has not yet been registered. The SDK takes care of managing the consent state automatically.
 
-##### Transferring User Consents (Publishers)
-For publishers, you can transfer a user's consent information by providing their Axeptio token. This token allows the SDK to automatically update the user's consent preferences in the SharedPreferences, following the TCFv2 (Transparency and Consent Framework) IAB (Interactive Advertising Bureau) specifications.
+##### Transferring User Consents
+For both services, you can transfer a user's consent by passing their Axeptio token to `initialize(token = ...)`. The SDK restores the consent and stores it in the SharedPreferences; for Publishers, it follows the TCFv2 (Transparency and Consent Framework) IAB (Interactive Advertising Bureau) specifications. See [Web to App](#web-to-app) for the conditions.
 
 
 ##### Handling the "INSTALL_FAILED_INVALID_APK" Error
@@ -475,17 +475,46 @@ No additional configuration is needed on your side if you are using the official
 
 <br><br><br>
 ## Sharing Consents with Other Web Views
-This feature is available exclusively for **Publishers** service.
+The SDK can share the user's consent with your website, in both directions. It works for both services, **Brands** (`AxeptioService.BRANDS`) and **Publishers** (`AxeptioService.PUBLISHERS_TCF`): the SDK appends the token and sends the consent proof for either service.
 
-The SDK provides a helper function to append the `axeptio_token` query parameter to any URL. You can either specify a custom user token or use the token currently stored in the SDK.
+The consent travels as a token in the `axeptio_token` URL parameter. The Axeptio widget on your website reads it and restores the consent saved in the app, so the banner does not show again.
+
+*Versions:* the SDK has shared the token for both services since at least `2.4.0`. On Brands, before `2.7.0` the SDK stored the token only once the user saved a consent. From `2.7.0` it keeps the widget's visitor token from the first load, even before the user answers.
+
+### Conditions for a restore
+A consent is restored only when all of these hold:
+- **Same project:** the app's `clientId` is your website's project ID.
+- **Same configuration:** the app's `cookiesVersion` names the cookie configuration your website loads. Two different configurations never match, even with the same token.
+- **Production:** the app uses `widgetType = WidgetType.PRODUCTION`. The public widget does not read consents saved from a non-production widget.
+- **Not opt-out:** your website's consent mode is not `opt_out`. In that mode the widget does not restore from a token.
+
+### App to Web
+The SDK provides a helper function to append the `axeptio_token` query parameter to any URL. `AxeptioSDK.instance().token` is `null` while the SDK has no token; `appendAxeptioToken` returns the URL unchanged when the token is empty.
 ```kotlin
 // Append the Axeptio token to a URL
-AxeptioSDK.instance().appendAxeptioToken(
-    uri = Uri.parse("https://myurl.com"),  // The URL to which you want to append the token
-    token = AxeptioSDK.instance().token ?: ""  // Use the current token, or provide a custom one
+val token = AxeptioSDK.instance().token
+if (token != null) {
+    val url = AxeptioSDK.instance().appendAxeptioToken(
+        uri = Uri.parse("https://myurl.com"),  // The URL to which you want to append the token
+        token = token
+    )
+    // url is https://myurl.com?axeptio_token=[token]
+}
+```
+
+### Web to App
+Pass the token of your website's visitor to `initialize(token = ...)`. The widget in the app then restores the consent given on the website. The conditions above apply.
+
+Your website has to hand the token to the app, for example in a deep link. The Brands widget stores it as `$$token` in the `axeptio_cookies` cookie; the TCF widget stores it as `_ax_token` in `localStorage`.
+```kotlin
+AxeptioSDK.instance().initialize(
+    activity = this@MainActivity,
+    targetService = AxeptioService.BRANDS,  // or AxeptioService.PUBLISHERS_TCF
+    clientId = "your_client_id",
+    cookiesVersion = "your_cookies_version",
+    token = tokenFromWebsite
 )
 ```
-This will return: `https://myurl.com?axeptio_token=[token]`
 
 <br><br><br>
 ## Clear User's Consent Choices
