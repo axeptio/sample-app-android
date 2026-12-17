@@ -1,4 +1,18 @@
-# [2.5.1](https://github.com/axeptio/sample-app-android/compare/v2.5.0...v2.5.1) (2026-09-07)
+# [2.7.0](https://github.com/axeptio/sample-app-android/compare/v2.5.1...v2.7.0) (2026-12-17)
+
+
+### Bug Fixes
+
+* **release:** stop the changelog action's version guess from disagreeing with the declared version ([98c9aeb](https://github.com/axeptio/sample-app-android/commit/98c9aeb31dea3da07063f9108442f36b33d2f9bd))
+
+
+### Features
+
+* **sdk:** align the sample with the LTS Android SDK 2.7.0 [MSK-574] ([2f01591](https://github.com/axeptio/sample-app-android/commit/2f015917c1ceaba15309f2acba34a7d9570fe5e9))
+
+
+
+## [2.5.1](https://github.com/axeptio/sample-app-android/compare/v2.5.0...v2.5.1) (2026-09-07)
 
 
 ### Features
@@ -73,36 +87,6 @@ Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
 
 * apply feedback from PR ([27b0954](https://github.com/axeptio/sample-app-android/commit/27b0954f69db40c4eb0e43d3df5c35b4673c1019))
 * deprecated-api-warnings-in-android-sample-app ([681d812](https://github.com/axeptio/sample-app-android/commit/681d8123fa0fe5f8977697abf870db4dd9dff4a8))
-
-
-
-# [1.0.0-beta.1](https://github.com/axeptio/sample-app-android/compare/ba95cddf24881241b841582e6d2aaa0cf0135f31...v1.0.0-beta.1) (2025-08-29)
-
-
-### Bug Fixes
-
-* Add more detail on documentation ([36adaa9](https://github.com/axeptio/sample-app-android/commit/36adaa9a9313df5f9ec9716dec0edbb6eb38b87e))
-* Add more detail on documentation ([e118e5b](https://github.com/axeptio/sample-app-android/commit/e118e5b35ff702f02dbe8f63153de6776ea969c5))
-* **build:** disable subject case validation in commitlint ([5145cea](https://github.com/axeptio/sample-app-android/commit/5145cea4020f31beabfc5655bd75bef010da900e))
-* **build:** remove failing OWASP security scan and create MSK-85 for gradle upgrade ([e0d9171](https://github.com/axeptio/sample-app-android/commit/e0d917109e86664955a36774dd00d2e4e2792d9d))
-* **build:** resolve compose preview compilation and commitlint validation issues ([eab0d15](https://github.com/axeptio/sample-app-android/commit/eab0d15bb0aa39b7a20d28243d631b204c220cdc))
-* **build:** resolve github actions workflow failures and pin node.js version ([4ea7b2a](https://github.com/axeptio/sample-app-android/commit/4ea7b2ac06274cf42dac30e907efed52e278d786))
-* **build:** use published sdk 2.0.8 for ci builds and make local sdk optional ([795e903](https://github.com/axeptio/sample-app-android/commit/795e9037a1e57e952bd892b71676bf7ad03e7f82))
-* update README ([bade8a4](https://github.com/axeptio/sample-app-android/commit/bade8a4414e30ce97c616003b1f21696e2ace959))
-* update README ([19efdd3](https://github.com/axeptio/sample-app-android/commit/19efdd3327e0e854e119eb5a8908d81568640d13))
-* use secrets ([96322dd](https://github.com/axeptio/sample-app-android/commit/96322ddb636ac19c0e4455f6c90b1571ead83fde))
-
-
-### Features
-
-* add comprehensive automation scripts for Android sample app testing ([1544738](https://github.com/axeptio/sample-app-android/commit/15447382323ddc8e4dcb0cbc518176dd5c2b8885))
-* add SDK version display to main screen header ([57b2b9f](https://github.com/axeptio/sample-app-android/commit/57b2b9f0791252e8229a13624f30cd0a9f831c13))
-* **build:** add comprehensive quality gates and security scanning to ci pipeline ([d6f2361](https://github.com/axeptio/sample-app-android/commit/d6f23616213f82ae4a80af40358303c8626dbd6e))
-* complete sdk implementation instructions ([a99cfe9](https://github.com/axeptio/sample-app-android/commit/a99cfe98a00783b5f990535acfeebee0520bc949))
-* enhance debug capabilities and fix configuration management ([5896441](https://github.com/axeptio/sample-app-android/commit/589644129c0247a315744d1159f9cfb8962af652))
-* implement comprehensive TCF vendor consent testing capabilities ([03846b8](https://github.com/axeptio/sample-app-android/commit/03846b84571ef951674fe8acd8daebf8bf58cd9a))
-* readme instructions ([ba95cdd](https://github.com/axeptio/sample-app-android/commit/ba95cddf24881241b841582e6d2aaa0cf0135f31))
-* **release:** implement comprehensive semantic versioning and automated releases ([09be413](https://github.com/axeptio/sample-app-android/commit/09be4136bafe19f8c406bef6c559c368d46c657c))
 
 
 
