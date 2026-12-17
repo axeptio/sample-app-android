@@ -302,7 +302,7 @@ AxeptioSDK.instance().initialize(
 
 | Parameter | Default | Notes |
 |---|---|---|
-| `token` | `null` | Transfers an existing user consent, Brands or Publishers. See [Sharing Consents with Other Web Views](#sharing-consents-with-other-web-views). |
+| `token` | `null` | Transfers an existing user consent. Works for both services, Brands and Publishers. See [Sharing Consents with Other Web Views](#sharing-consents-with-other-web-views). |
 | `widgetType` | `WidgetType.PRODUCTION` | Selects the widget environment. |
 | `prId` | `null` | Used with non-production `widgetType` values to load a specific widget build. |
 | `consentExpirationDays` | `190` | Called `cookiesDurationDays` on iOS. |
