@@ -479,6 +479,8 @@ The SDK can share the user's consent with your website, in both directions. It w
 
 The consent travels as a token in the `axeptio_token` URL parameter. The Axeptio widget on your website reads it and restores the consent saved in the app, so the banner does not show again.
 
+*Versions:* the SDK has shared the token for both services since at least `2.4.0`. On Brands, before `2.7.0` the SDK stored the token only once the user saved a consent. From `2.7.0` it keeps the widget's visitor token from the first load, even before the user answers.
+
 ### Conditions for a restore
 A consent is restored only when all of these hold:
 - **Same project:** the app's `clientId` is your website's project ID.
