@@ -2,7 +2,10 @@
 
 # Axeptio Android SDK Documentation
 
-> **Aligned with Axeptio Android SDK `2.5.1`.** This repository ships a single module — `samplekotlin` (Kotlin + Jetpack Compose). The `samplejava/` module was removed when the SDK dropped Java language support in `2.2.0`; see [Migrating from Java](#migrating-from-java).
+> **Aligned with Axeptio Android SDK `2.7.0`.** This repository ships a single module — `samplekotlin` (Kotlin + Jetpack Compose). The `samplejava/` module was removed when the SDK dropped Java language support in `2.2.0`; see [Migrating from Java](#migrating-from-java).
+
+> **Status: LTS.** 2.7.0 is the long-term-support version of the legacy Android SDK: it works, but known bugs are not always fixed and it gets no new features. Versions older than 2.7.0 are deprecated: upgrade at least to 2.7.0.
+> For a new integration, or an app on Android 13 or later, use the [native Android SDK](https://github.com/axeptio/native-android-sdk) ([integration guide](https://github.com/axeptio/headless-cmp-client/blob/master/docs/guides/native-android.md)).
 
 [![License](https://img.shields.io/badge/license-Axeptio%20Terms-blue.svg)](https://www.axept.io/fr/?axeptio_contract=terms_of_use_en) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/axeptio/sample-app-android/pulls)  [![Axeptio SDK Version](https://img.shields.io/github/v/release/axeptio/axeptio-android-sdk)](https://github.com/axeptio/axeptio-android-sdk/releases) [![Kotlin Integration](https://img.shields.io/badge/Integration-Kotlin%20%26%20Compose-blue)](https://github.com/axeptio/sample-app-android/tree/master/samplekotlin) [![Android SDK Compatibility](https://img.shields.io/badge/Android%20SDK-%3E%3D%2026-blue)](https://developer.android.com/studio)
  
@@ -38,7 +41,7 @@ Welcome to the Axeptio Mobile SDK Samples project! This repository demonstrates 
 <br><br>
 
 ## Overview
-The repository ships a single module — `samplekotlin` — which demonstrates the Axeptio Android SDK `2.5.1` with Kotlin and Jetpack Compose. It can be built using either the **brands** or **publishers** variants.
+The repository ships a single module — `samplekotlin` — which demonstrates the Axeptio Android SDK `2.7.0` with Kotlin and Jetpack Compose. It can be built using either the **brands** or **publishers** variants.
 
 ### Sample App Features
 The `samplekotlin` module includes additional debugging and testing capabilities:
@@ -143,7 +146,7 @@ To test SDK changes using a cookie configuration from the production backoffice,
 
 To test the version currently in production, instead checkout the `sample-app-android repository`, configure the widget, and in `build.gradle.kts` set the desired SDK version, for example: 
 ```gradle
-implementation("io.axept.android:android-sdk:2.5.1")
+implementation("io.axept.android:android-sdk:2.7.0")
 ```
 To configure the widget, update the productFlavors in `build.gradle.kts` with the appropriate `AXEPTIO_CLIENT_ID`, `AXEPTIO_COOKIES_VERSION`, and `AXEPTIO_TARGET_SERVICE`. Example:
 ```kotlin
@@ -251,13 +254,13 @@ After adding the repository, include the Axeptio SDK as a dependency in your pro
  - **Kotlin DSL**
 ```kotlin
 dependencies {  
-    implementation("io.axept.android:android-sdk:2.5.1")
+    implementation("io.axept.android:android-sdk:2.7.0")
 }
 ```
  - **Groovy**
 ```groovy
 dependencies {
-    implementation 'io.axept.android:android-sdk:2.5.1'
+    implementation 'io.axept.android:android-sdk:2.7.0'
 }
 ```
 For more detailed instructions, refer to the [GitHub Documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#using-a-published-package)
@@ -376,6 +379,10 @@ Register an `AxeptioEventListener` to receive SDK events. Every callback has an 
 
 ```kotlin
 AxeptioSDK.instance().setEventListener(object : AxeptioEventListener {
+    override fun onPopupDisplayed() {
+        // The consent popup content is visible to the user (SDK 2.6.0+).
+    }
+
     override fun onPopupClosedEvent() {
         // The consent popup has been closed by the user.
     }
@@ -399,6 +406,7 @@ AxeptioSDK.instance().setEventListener(object : AxeptioEventListener {
 
     override fun onError(message: String) {
         // SDK-level error notification (SDK 2.2.0+).
+        // From 2.6.0, override onError(error: AxeptioError) instead for structured detail.
     }
 })
 ```
@@ -423,6 +431,17 @@ Both are delivered on the main thread, and in both cases `getVendorConsents()` /
 > decision cookies were actually persisted. Fixed in `2.5.1`; if you're pinned to `2.5.0` on Brands,
 > don't assume the cookies are readable the instant this callback fires.
 
+##### Changes since `2.5.1`
+Integration-visible changes in SDK `2.6.0` and `2.7.0`. Every addition has a default implementation, so a `2.5.1` integration builds and runs unchanged on `2.7.0`.
+
+- **`2.6.0` — `onPopupDisplayed()`**: fires once the popup content is actually visible, typically 1.5 to 3 seconds after `initialize()` or `showConsentScreen()` requested it. It does not fire on silent restoration (use `onCMPRestored()`). For a display attempt that reaches a load outcome, exactly one of `onPopupDisplayed()` or a fatal `onError` fires; an attempt torn down for another reason (host activity destroyed, newer request) fires neither, so also clear a loading indicator in `onPopupClosedEvent()`.
+- **`2.6.0` — structured `onError(error: AxeptioError)`**: carries `type` (`NETWORK`, `HTTP`, `TIMEOUT`, `WIDGET_SCRIPT`, `WEBVIEW_UNAVAILABLE`, `DISPLAY_SUPPRESSED`, `CONFIGURATION`), `message`, `source` (`POPUP`, `SILENT_RESTORE`, `SDK`), `isFatal`, `url`, `errorCode` and `httpStatus`. Its default implementation forwards to `onError(message: String)`, so a listener that overrides only the legacy method still gets exactly one call per error. A listener that overrides the structured overload no longer gets the legacy call for the same error unless it calls `super.onError(error)`.
+- **`2.6.0` — one retry before an error**: a popup load that fails on a transient network error or timeout is retried once; only the final outcome reaches `onPopupDisplayed()` or `onError`. A failed display is also retried when the network comes back.
+- **`2.6.0` — sub-resource errors no longer close the popup**: a failed load of a secondary resource inside the widget page used to tear the consent popup down; it no longer does.
+- **`2.6.0` — `AxeptioStore`**: new `popupDisplayedEventCount` and `lastError` (`AxeptioError?`) flows.
+- **`2.7.0` — Brands visitor token persisted**: on the Brands service, the visitor token the widget generates is kept across widget loads, so `AxeptioSDK.instance().token` returns the same value from one load to the next. `token` is still `null` until a widget load (popup or silent check) has completed, and `null` again after `clearConsents()`.
+- **`2.7.0` — consent proofs persisted**: each consent proof is stored before it is sent and replayed on the next `initialize()` if delivery did not complete, in a bounded, deduplicated queue. Proofs are no longer lost when the app is killed or offline at the moment of the decision.
+
 ##### Reactive consumption with `AxeptioStore` (Compose)
 `AxeptioStore` implements `AxeptioEventListener` and re-exposes the events as `StateFlow`s for Jetpack Compose. It does not register itself, which keeps the lifecycle explicit:
 
@@ -438,7 +457,7 @@ val googleConsent by store.googleConsent.collectAsState()
 val consentSavedCount by store.consentSavedEventCount.collectAsState()
 val error by store.error.collectAsState()
 ```
-It exposes `googleConsent`, `popupClosedEventCount`, `consentClearedEventCount`, `cmpRestoredEventCount`, `consentSavedEventCount`, `error` and `clearError()`. As of `2.5.0` there is a flow for every `AxeptioEventListener` callback, so consumers of the store never need to register a second, plain listener alongside it. The counters are cumulative `Int`s rather than flags, because each of these events can occur several times in a session. See [`AxeptioStoreDemoScreen.kt`](samplekotlin/src/main/java/io/axept/samplekotlin/screen/AxeptioStoreDemoScreen.kt).
+It exposes `googleConsent`, `popupClosedEventCount`, `consentClearedEventCount`, `cmpRestoredEventCount`, `consentSavedEventCount`, `popupDisplayedEventCount`, `error`, `lastError` and `clearError()`. As of `2.5.0` there is a flow for every `AxeptioEventListener` callback, so consumers of the store never need to register a second, plain listener alongside it. `2.6.0` keeps that true for its new callbacks: `popupDisplayedEventCount` counts `onPopupDisplayed()`, and `lastError` holds the latest structured `AxeptioError` (`null` until one occurs), updated together with `error`; `clearError()` resets both. The counters are cumulative `Int`s rather than flags, because each of these events can occur several times in a session. See [`AxeptioStoreDemoScreen.kt`](samplekotlin/src/main/java/io/axept/samplekotlin/screen/AxeptioStoreDemoScreen.kt).
 <br><br><br>
 ## Event source for KPI tracking
 To ensure proper KPI attribution in the back office, the App SDK now adds a specific `event_source` value when emitting TCF events from the WebView.
@@ -596,7 +615,7 @@ AxeptioSDK.instance().setEventListener(object : AxeptioEventListener {
 > **`2.5.0` still had two flavor-specific gaps, both fixed in `2.5.1`.** On Publishers,
 > `onCMPRestored()` could miss firing for a specific silent-restore payload shape. On Brands, silent
 > restore could tear down the flow entirely when the underlying `getConsentStatus` read failed instead
-> of degrading gracefully. Upgrade to `2.5.1` if you rely on `onCMPRestored()` on either flavor.
+> of degrading gracefully. If you rely on `onCMPRestored()` on either flavor, upgrade to the LTS `2.7.0`: older versions are deprecated.
 
 See [`AxeptioStoreDemoScreen.kt`](samplekotlin/src/main/java/io/axept/samplekotlin/screen/AxeptioStoreDemoScreen.kt) for a live counter. From `2.5.0`, `AxeptioStore` exposes a `cmpRestoredEventCount` flow, so the sample observes it through the store alone — no second listener needed.
 
