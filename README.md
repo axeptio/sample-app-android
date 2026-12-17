@@ -475,7 +475,7 @@ No additional configuration is needed on your side if you are using the official
 
 <br><br><br>
 ## Sharing Consents with Other Web Views
-The SDK can share the user's consent with your website, in both directions. It works for both services, **Brands** (`AxeptioService.BRANDS`) and **Publishers** (`AxeptioService.PUBLISHERS_TCF`): the SDK appends the token and sends the consent proof whatever the service.
+The SDK can share the user's consent with your website, in both directions. It works for both services, **Brands** (`AxeptioService.BRANDS`) and **Publishers** (`AxeptioService.PUBLISHERS_TCF`): the SDK appends the token and sends the consent proof for either service.
 
 The consent travels as a token in the `axeptio_token` URL parameter. The Axeptio widget on your website reads it and restores the consent saved in the app, so the banner does not show again.
 
